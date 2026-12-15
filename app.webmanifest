@@ -1,0 +1,14 @@
+{
+  "name":"饭转转 · 今天吃什么？",
+  "short_name":"饭转转",
+  "display":"standalone",
+  "lang":"zh-CN",
+  "scope":"./",
+  "start_url":"./",
+  "theme_color":"#fff8e9",
+  "background_color":"#fff8e9",
+  "icons":[
+    {"src":"icon-192.png","type":"image/png","sizes":"192x192"},
+    {"src":"icon-512.png","type":"image/png","sizes":"512x512"}
+  ]
+}
