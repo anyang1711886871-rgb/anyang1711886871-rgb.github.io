@@ -106,3 +106,19 @@ button:active{transform:translateY(1px);opacity:.85}
 .theme{font-size:12px;height:67px}
 .theme image,.theme img{width:35px;height:35px}
 }
+.themes{padding:20px 14px}
+.themes .heading{margin-bottom:6px}
+.themeScroll{display:block;max-height:474px;height:calc(59vh + 37px);overflow-y:auto}
+.theme{height:9.8vh;max-height:73px;min-height:54px;margin-top:6px}
+.theme image,.theme img{height:5.25vh;width:5.25vh;max-height:40px;max-width:40px;margin-bottom:3px}
+.theme.own{order:-1;border-color:#ff9957;background:#fff0d9}
+.theme.own.picked{border-color:#482713;background:#ffdc68}
+.createTheme{margin:14px 0 0;height:43px}
+.createTheme image,.createTheme img{height:19px;width:19px;margin-right:5px}
+.removeThemeBtn{color:#994524;margin-top:9px;font-size:14px}
+.field{display:block;font-size:15px;font-weight:700;text-align:left;margin-top:18px}
+.field input,.field textarea{display:block;padding:11px 12px;box-sizing:border-box;margin:7px 0;width:100%;font-family:inherit;font-size:16px;color:#422313;font-weight:400;background:#fffefa;border:1.8px solid #482713;border-radius:13px}
+.field input{height:46px}
+.field textarea{height:120px}
+.newTheme .hint{text-align:left}
+@media(max-height:590px){.edit .list{height:26vh}}

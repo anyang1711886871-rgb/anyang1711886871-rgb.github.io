@@ -98,3 +98,7 @@ img{user-select:none;-webkit-user-drag:none}
   .links{margin-top:2.2em}
 }
 .theme:hover{border-color:#422313}
+.themeScroll{height:auto;max-height:min(474px,calc(90svh - 143px));overscroll-behavior:contain;scrollbar-width:thin}
+.theme{height:clamp(55px,9.5svh,73px)}
+.field textarea{resize:vertical;line-height:1.55}
+.field :focus{outline:3px solid #ffce39}

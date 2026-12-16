@@ -9,9 +9,9 @@ const icon=(name,cls,act,label)=>btn(act,cls,img(name),'aria-label="'+label+'"')
 const div=(cls,inside)=>'<div class="'+cls+'">'+inside+'</div>'
 const heading=s=>div('heading',s)
 const hint=s=>div('hint',s)
-const key='fzz1'
+const key='fzz2'
 const game=createGame({
-  load:()=>JSON.parse(localStorage.getItem(key)),save:db=>localStorage.setItem(key,JSON.stringify(db)),
+  load:()=>JSON.parse(localStorage.getItem(key)||localStorage.getItem('fzz1')),save:db=>localStorage.setItem(key,JSON.stringify(db)),
   toast,view,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:3250
 })
 function toast(text){
@@ -37,7 +37,7 @@ function view(patch){
   }
   if(patch.options && !busy){
     $('.tabs').innerHTML=meals.slice(0,4).map((m,i)=>btn('select','tab '+(i===meal?'picked':''),m,'aria-pressed="'+(i===meal)+'" data-val="'+i+'"')).join('')
-    $('.tabs').insertAdjacentHTML('beforeend',btn('themes','tab more '+(meal>=4?'picked':''),(meal>=4?meals[meal]:'更多')+div('caret',''),'aria-label="更多转盘"'))
+    $('.tabs').insertAdjacentHTML('beforeend',btn('themes','tab more '+(meal>=4?'picked':''),(meal>=4?escapeText(meals[meal]):'更多')+div('caret',''),'aria-label="更多转盘"'))
     $('.rotor').innerHTML=img('inside'+count,'full')+options.map((o,i)=>
       '<div class="slot" style="transform:rotate('+i*360/count+'deg)">'+div('food',img(o.art)+div('name '+(o.name.length>=4?'long':''),escapeText(o.label)))+'</div>'
     ).join('')
@@ -81,15 +81,30 @@ function view(patch){
       })
     }
     if('input' in patch){$('.add input').value=patch.input;$('.list').scrollTop=0}
+    else if(before==='removeTheme')$('.add input').value=state.input
   }
 }
 function modal(){
   const {page,food,history,meal,meals,icons}=state
-  if(page==='edit')return heading('编辑'+meals[meal]+'菜单')+hint('')+
+  if(page==='edit')return heading('编辑'+escapeText(meals[meal])+'菜单')+hint('')+
     div('add','<input maxlength="12" placeholder="添加菜名或店名" aria-label="添加菜名或店名" autocomplete="off">'+icon('plus','','add','添加'))+
     div('choices',icons.map((id,i)=>btn('art','choice',img(id),'aria-label="插画 '+(i+1)+'" data-val="'+i+'"')).join(''))+
-    div('list','')+btn('save','major','保存菜单')
-  if(page==='themes')return heading('选择转盘')+div('grids',meals.map((m,i)=>btn('select','theme '+(meal===i?'picked':''),img(state.covers[i])+m,'data-val="'+i+'" aria-pressed="'+(i===meal)+'"')).join(''))
+    div('list','')+btn('save','major','保存菜单')+
+    (meal>=state.builtins?btn('askRemove','simple removeThemeBtn',img('trash')+'删除这个转盘'):'')
+  if(page==='themes'){
+    const cards=meals.map((m,i)=>btn('select','theme '+(meal===i?'picked ':'')+(i>=state.builtins?'own':''),
+      img(state.covers[i])+escapeText(m),'data-val="'+i+'" aria-pressed="'+(i===meal)+'"')).join('')
+    return heading('选择转盘')+div('themeScroll',div('grids',cards))+
+      btn('newTheme','minor createTheme',img('plus')+'新建转盘')
+  }
+  if(page==='newTheme')return heading('新建转盘')+
+    '<label class="field">转盘名<input data-field="title" maxlength="4" placeholder="如 公司楼下，最多 4 个字" autocomplete="off"></label>'+
+    '<label class="field">候选项<textarea data-field="entries" maxlength="1400" placeholder="如 牛肉面、煲仔饭、小笼包"></textarea></label>'+
+    hint('至少填 2 项，用逗号、顿号或换行分隔')+
+    div('actions',btn('themes','minor','返回')+btn('create','major','创建并使用'))
+  if(page==='removeTheme')return heading('删除这个转盘？')+
+    hint('将删除「'+escapeText(meals[meal])+'」和其中的所有选项。用餐记录会保留。')+
+    div('actions',btn('cancelRemove','minor','取消')+btn('removeTheme','major','确认删除'))
   if(page==='history')return heading('用餐记录')+
     div('list',history.length?history.map(h=>div('row',img(h.art)+div('details',escapeText(h.name)+div('muted',escapeText(h.date)))+div('type',escapeText(h.meal)))).join(''):
     div('empty',img('rice')+'<div>还没有用餐记录</div>'+hint('转完点「就吃这个」，这顿就记好啦')))+
@@ -139,13 +154,15 @@ document.addEventListener('click',async e=>{
     }catch(err){if(err.name!=='AbortError')toast('请复制文案分享')}
   }else game.do(act,Number(val))
 })
-document.addEventListener('input',e=>{if(e.target.matches('.add input'))game.do('input',e.target.value)})
+document.addEventListener('input',e=>{if(e.target.matches('.add input'))game.do('input',e.target.value)
+  if(e.target.dataset.field)game.do(e.target.dataset.field,e.target.value)})
 document.addEventListener('keydown',e=>{
   if(e.isComposing)return
   if(e.key==='Escape')game.do(state.page==='invite'?'back':'close')
   if(e.key==='Enter'&&e.target.matches('.add input'))game.do('add')
 })
 game.start()
+if(location.pathname.endsWith('/menu.html'))game.do('themes')
 if(typeof assets==='undefined' && 'serviceWorker' in navigator && location.protocol==='https:'){
   navigator.serviceWorker.register('./sw.js').catch(()=>{})
 }
